@@ -1,9 +1,22 @@
 export class ApiError extends Error { constructor(message,status){super(message);this.status=status;} }
+const isObject=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const bootstrapArrays=['users','editors','clips','projects','threads','messages','notifications','saved','logs','invitations'];
+function validBootstrap(value){return isObject(value)&&('user' in value)&&(value.user===null||(isObject(value.user)&&typeof value.user.id==='string'&&['admin','manager','editor','client'].includes(value.user.role)))&&bootstrapArrays.every(key=>Array.isArray(value[key]));}
 export async function api(path,{method='GET',data,signal}={}){
  const mutation=!['GET','HEAD'].includes(method);
- const response=await fetch(`/api${path}`,{method,credentials:'same-origin',signal,headers:mutation?{'Content-Type':'application/json','X-CPMS-Request':'1'}:{},...(mutation?{body:JSON.stringify(data??{})}:{})});
- const result=await response.json().catch(()=>({error:'The API did not return JSON. Check the backend connection.'}));
- if(!response.ok)throw new ApiError(result.error||'Request failed.',response.status);
+ let response;
+ try{response=await fetch(`/api${path}`,{method,credentials:'same-origin',cache:'no-store',signal,headers:{Accept:'application/json',...(mutation?{'Content-Type':'application/json','X-CPMS-Request':'1'}:{})},...(mutation?{body:JSON.stringify(data??{})}:{})});}
+ catch(error){if(error?.name==='AbortError')throw error;throw new ApiError('Unable to reach CPMS. Check your connection and try again.',0);}
+ const isBootstrap=path==='/bootstrap';
+ const contentType=response.headers.get('content-type')||'';
+ if(!/^application\/(?:json|[a-z0-9!#$&^_.+-]+\+json)(?:\s*;|$)/i.test(contentType)){
+  const message=isBootstrap&&response.status===404?'The CPMS API is not connected. Please try again after service setup.':'The CPMS service is unavailable or returned an unexpected response. Please try again.';
+  throw new ApiError(message,response.ok?502:response.status);
+ }
+ let result;
+ try{result=await response.json();}catch(error){if(error?.name==='AbortError')throw error;throw new ApiError('The CPMS API returned invalid JSON. Please try again.',response.ok?502:response.status);}
+ if(!response.ok)throw new ApiError(isObject(result)&&typeof result.error==='string'?result.error:'Request failed. Please try again.',response.status);
+ if(isBootstrap&&!validBootstrap(result))throw new ApiError('The CPMS API returned incomplete startup data. Please try again.',502);
  return result;
 }
 export const post=(path,data)=>api(path,{method:'POST',data});
