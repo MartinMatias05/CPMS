@@ -58,16 +58,6 @@ In Swagger UI, use `POST /login` to sign in as the project customer. Run `GET /b
 
 ## 2. Local demo accounts
 
-Only available when **CPMS_DEMO=1** on an empty development database.
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@cpms.local | DemoAdmin123! |
-| Modifier / Manager | manager@cpms.local | DemoManager123! |
-| Editor | editor@cpms.local | DemoEditor123! |
-| Client / Customer | client@cpms.local | DemoClient123! |
-| Second editor (collaboration) | editor2@cpms.local | DemoEditor123! |
-
 A database remembers its seed mode. Do not toggle a populated demo database into production; initialize a new empty database with demo mode off. Demo footage consists of motion samples and covers from the design references; it is not genuine editor work or cleared production media. Non-demo installations do not seed the samples. Replace/remove these assets before releasing real content.
 
 ## 3. Production flow
