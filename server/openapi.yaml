@@ -374,7 +374,7 @@ paths:
                   enum: [male, female, nonbinary, other, undisclosed]
                 shareAge:
                   type: boolean
-                  description: Customer opt-in to share age with conversation editors.
+                  description: Legacy field accepted for compatibility. Conversation editors can see the customer age on file.
                 name:
                   type: string
                   minLength: 1
@@ -2482,7 +2482,7 @@ paths:
                   enum: [male, female, nonbinary, other, undisclosed]
                 shareAge:
                   type: boolean
-                  description: Customer opt-in to share age with conversation editors.
+                  description: Legacy field accepted for compatibility. Conversation editors can see the customer age on file.
                 name:
                   type: string
                   minLength: 1
@@ -2904,7 +2904,7 @@ components:
                 type: string
                 nullable: true
             additionalProperties: false
-          description: Conversation participants only. Client age is opt-in; editor gender is shown to their clients.
+          description: Conversation participants only. Editors can see their customers’ age on file. Customers can see their editors’ gender.
         user:
           type: object
           nullable: true

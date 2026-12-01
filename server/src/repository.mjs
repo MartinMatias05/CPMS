@@ -1,3 +1,4 @@
+import {createMongoRepository} from './mongodb-repository.mjs';
 import pg from 'pg';
 import {createMemoryRepository} from './memory-repository.mjs';
 import {readFile} from 'node:fs/promises';
@@ -7,6 +8,7 @@ const schemaPath=new URL('../../database/schema.sql',import.meta.url);
 const ordered=new Set(['logs','notifications']);
 export function createRepository(cfg){
  if(cfg.CPMS_STORAGE==='memory')return createMemoryRepository(cfg);
+ if(cfg.CPMS_STORAGE==='mongodb')return createMongoRepository(cfg);
  // Remove libpq URL SSL overrides so TLS validation cannot silently be disabled.
  const url=new URL(cfg.DATABASE_URL);for(const k of ['sslmode','sslcert','sslkey','sslrootcert','ssl'])url.searchParams.delete(k);
  if(cfg.testSchema&&!/^cpms_test_[a-f0-9]{16}$/.test(cfg.testSchema))throw Error('Invalid isolated test schema.');
