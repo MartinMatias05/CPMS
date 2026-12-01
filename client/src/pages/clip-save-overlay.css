@@ -1,0 +1,25 @@
+/* Cover controls are siblings of the preview button, never nested interactive elements. */
+.clip-card.has-cover-save{position:relative;isolation:isolate}
+.clip-card .cover-save-controls{position:absolute;top:8px;left:8px;right:8px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:5px;opacity:0;pointer-events:none;transition:opacity .16s ease;}
+.clip-card.has-cover-save:hover .cover-save-controls,.clip-card.has-cover-save:focus-within .cover-save-controls{opacity:1;pointer-events:auto}
+.clip-card.has-cover-save:hover .play-hint,.clip-card.has-cover-save:focus-within .play-hint{opacity:0}
+.cover-save-controls select{min-width:0;max-width:calc(100% - 74px);width:auto;height:34px;padding:0 6px;border:1px solid #ffffff40;border-radius:8px;color:#fff;background:#141414e8;font:inherit;font-size:12px;cursor:pointer;text-overflow:ellipsis;}
+.cover-save-controls .cover-save-button{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;min-height:34px;padding:0 9px;border:0;border-radius:8px;background:#f5f5f5;color:#151515;font-size:12px;font-weight:650;cursor:pointer;}
+.cover-save-controls .cover-save-button:disabled{opacity:1;background:#242424ed;color:#fff;cursor:default}
+.cover-save-controls :focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (hover:none),(pointer:coarse){.clip-card.has-cover-save .cover-save-controls{opacity:1;pointer-events:auto}.clip-card.has-cover-save .play-hint{display:none}}
+@media (prefers-reduced-motion:reduce){.clip-card .cover-save-controls{transition:none}}
+/* Main preview uses a toolbar bookmark, not a cover hover overlay. */
+.home .preview-controls .featured-save{position:relative;display:flex;flex:none}
+.home .preview-controls .featured-save-panel{position:absolute;bottom:calc(100% + 10px);right:0;z-index:20;width:min(260px,calc(100vw - 100px));box-sizing:border-box;padding:12px;background:#181818;border:1px solid #414141;border-radius:12px;box-shadow:0 12px 30px #0009;color:#fff;text-align:left;display:grid;gap:9px;}
+.featured-save-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.featured-save-title{margin:0;color:#aaa;font-size:12px;overflow-wrap:anywhere}
+.featured-save-close{display:grid;place-items:center;background:transparent;color:#bbb;border:0;padding:4px;cursor:pointer}
+.featured-save-folders{display:grid;gap:4px;max-height:min(180px,25dvh);overflow-y:auto;overscroll-behavior:contain}
+.featured-save-folder{display:flex;align-items:center;gap:9px;text-align:left;width:100%;padding:9px;background:#222;color:#eee;border:1px solid transparent;border-radius:7px;cursor:pointer;font:inherit;font-size:13px}
+.featured-save-folder span{flex:1;min-width:0;overflow-wrap:anywhere}
+.featured-save-folder svg{flex:none}
+.featured-save-folder[aria-pressed=true]{background:#333;border-color:#888}
+.featured-save-submit{width:100%;padding:9px;background:#f5f5f5;color:#111;border:0;border-radius:7px;font:inherit;font-weight:600;cursor:pointer}
+.featured-save-submit:disabled,.featured-save-folder:disabled{opacity:.6;cursor:default}
+.featured-save :focus-visible{outline:2px solid #fff;outline-offset:2px}

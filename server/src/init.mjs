@@ -1,0 +1,1 @@
+import {config} from './config.mjs';import {createRepository} from './repository.mjs';const cfg=config();if(cfg.CPMS_STORAGE!=='postgres')throw Error('db:init requires CPMS_STORAGE=postgres.');const repo=createRepository(cfg);try{await repo.initialize();console.log('CPMS PostgreSQL schema initialized.');}finally{await repo.close();}

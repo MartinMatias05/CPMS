@@ -1,0 +1,52 @@
+/* Keep native scrollbars functional without changing layout on scroll. */
+html, body, body * {scrollbar-color:transparent transparent !important;}
+html.cpms-scrolling, body.cpms-scrolling, body .cpms-scrolling {scrollbar-color:#696969 transparent !important;}
+@media (forced-colors:active){html,body,body * {scrollbar-color:auto !important;}}
+/* Centered, monochrome authentication card. */
+.modal.auth-modal{position:relative;width:min(460px,100%);padding:40px 44px 34px;border-radius:22px;background:#151515;border:1px solid #353535;box-shadow:0 24px 80px #0009;--accent:#fff;--on-accent:#111;}
+.auth-modal .modal-head{display:block;text-align:center;margin:0 0 30px;}
+.auth-modal .modal-head>div{width:100%;}
+.auth-modal .modal-head>button{position:absolute;top:14px;right:14px;}
+.auth-brand{display:flex;justify-content:center;margin:0 0 22px;}
+.auth-brand span{display:none;}
+.auth-brand svg{box-sizing:content-box;padding:12px;background:#f2f2f2;color:#121212;border-radius:15px;box-shadow:0 4px 22px #ffffff18;}
+.auth-modal .modal-head h2{font-size:29px;font-weight:750;letter-spacing:-.035em;line-height:1.2;}
+.auth-modal .modal-head p{font-size:13px;color:#aaa;line-height:1.5;margin-top:8px;}
+.auth-body .stack{gap:19px;}
+.auth-body .field{gap:8px;}
+.auth-body .field>span:first-child{font-size:11px;font-weight:700;letter-spacing:.065em;text-transform:uppercase;color:#bdbdbd;}
+.auth-input{display:flex;align-items:center;gap:11px;background:#242424;border:1px solid #3b3b3b;border-radius:11px;padding:0 13px;color:#a8a8a8;}
+.auth-input:focus-within{border-color:#ccc;outline:1px solid #ccc;}
+.modal.auth-modal .auth-input input{background:transparent;border:0;outline:none;box-shadow:none;padding:14px 0;min-width:0;flex:1;font-size:14px;}
+.auth-input>svg{flex-shrink:0;}
+.auth-eye{display:grid;place-items:center;background:transparent;border:0;color:#bdbdbd;padding:5px;cursor:pointer;}
+.auth-eye:focus-visible,.auth-switch-button:focus-visible,.auth-recovery summary:focus-visible{outline:2px solid #ddd;outline-offset:3px;border-radius:4px;}
+.auth-modal .form-actions{margin:5px 0 0;}
+.auth-modal .form-actions .btn{width:100%;justify-content:center;min-height:49px;border-radius:11px;font-weight:700;background:#f2f2f2;color:#111;box-shadow:0 5px 20px #ffffff0d;}
+.auth-modal .form-actions .btn:hover{background:#fff;}
+.auth-recovery{margin-top:14px;font-size:12px;color:#bdbdbd;text-align:right;}
+.auth-recovery summary{cursor:pointer;list-style:none;display:inline-block;}
+.auth-recovery summary::-webkit-details-marker{display:none;}
+.auth-recovery p{margin-top:9px;color:#aaa;line-height:1.6;text-align:left;}
+.auth-switch{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;font-size:13px;color:#aaa;}
+.auth-switch-button{border:0;background:transparent;color:#f1f1f1;cursor:pointer;font-weight:650;padding:3px;text-decoration:underline;text-underline-offset:3px;}
+.auth-switch-button:hover{color:#fff;}
+@media(max-width:480px){.modal.auth-modal{padding:32px 24px 26px;}.auth-modal .modal-head h2{font-size:25px;}}
+
+/* Explicit modal scope prevents generic field/button rules from breaking the layout. */
+.modal-backdrop .modal.auth-modal{box-sizing:border-box;width:min(460px,100%);max-height:calc(100dvh - 40px);--accent:#f2f2f2;--on-accent:#111;}
+.modal.auth-modal .modal-head{display:block;text-align:center;position:static;}
+.modal.auth-modal .modal-head h2{margin:0;}
+.modal.auth-modal .auth-brand{display:flex;justify-content:center;}
+.modal.auth-modal .auth-body .stack{display:grid;grid-template-columns:minmax(0,1fr);gap:19px;}
+.modal.auth-modal .auth-body .field{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;}
+.modal.auth-modal .auth-body .field>label,.modal.auth-modal .auth-body .field>span:first-child{font-size:11px;font-weight:700;letter-spacing:.065em;text-transform:uppercase;color:#bdbdbd;}
+.modal.auth-modal .auth-input{display:flex;flex-direction:row;align-items:center;min-width:0;min-height:49px;gap:11px;}
+.modal.auth-modal .auth-input input{display:block;width:0;flex:1 1 0%;height:auto;min-width:0;padding:14px 0;border:0;background:transparent;}
+.modal.auth-modal .auth-eye{display:grid;place-items:center;flex:0 0 auto;width:30px;height:32px;background:transparent;border:0;color:#bdbdbd;padding:4px;box-shadow:none;}
+.modal.auth-modal .form-actions{display:flex;justify-content:stretch;}
+.modal.auth-modal .form-actions>.btn{display:flex;flex:1;width:100%;justify-content:center;align-items:center;background:#f2f2f2;color:#111;}
+.modal.auth-modal .auth-switch{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;}
+.modal.auth-modal .auth-switch-button{background:transparent;border:0;box-shadow:none;color:#eee;}
+.modal.auth-modal .auth-recovery summary{list-style:none;cursor:pointer;}
+.modal.auth-modal .auth-recovery summary::marker{content:'';}

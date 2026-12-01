@@ -1,0 +1,35 @@
+import React,{useState} from 'react';
+import {Plus,Search,Folder,ArrowLeft,Pencil,Trash2,SlidersHorizontal} from 'lucide-react';
+import {useCPMS} from '../lib/context';
+import {Avatar,Button,Empty,Modal,Field,Form,Cover} from '../components/UI';
+import {ClipCard} from './Customer';
+import '../styles/customer-profile.css';
+const ALL='all-saves';
+export default function CustomerProfile(){
+ const {data,actual,preview,publicClips,go,mutate,busy,setModal,name}=useCPMS();
+ const [tab,setTab]=useState('boards'),[boardId,setBoardId]=useState(null),[query,setQuery]=useState(''),[dialog,setDialog]=useState(null);
+ if(preview||actual!=='client'||!data.user)return <div className="page"><Empty title="Customer profile is private">Customer collections are not available in role preview.</Empty><Button onClick={()=>go('home')}>Back to Home</Button></div>;
+ const saved=publicClips.filter(c=>data.saved.includes(c.id));
+ const custom=data.collections||[];
+ const boards=[{id:ALL,name:'My Saves',clipIds:saved.map(c=>c.id)},...custom];
+ const selected=boards.find(b=>b.id===boardId);
+ const matches=c=>`${c.title} ${c.category} ${name(c.editorId)}`.toLowerCase().includes(query.trim().toLowerCase());
+ const boardClips=b=>saved.filter(c=>b.clipIds.includes(c.id));
+ const visible=(selected?boardClips(selected):saved).filter(matches);
+ const matchingBoards=boards.filter(b=>b.name.toLowerCase().includes(query.trim().toLowerCase())||boardClips(b).some(matches));
+ const change=body=>mutate('/collections','POST',body,{close:false,message:'Collection updated.'});
+ const close=()=>{if(!busy)setDialog(null);};
+ const openBoard=b=>{setBoardId(b.id);setQuery('');};
+ const changeTab=t=>{setTab(t);setBoardId(null);setQuery('');};
+ return <div className="page customer-profile-page">
+  <label className="searchbox profile-search"><Search size={19}/><input type="search" aria-label="Search saved clips and collections" placeholder="Search your saved clips…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+  <header className="saved-profile-header"><div><h1>Your saved clips</h1><p>Keep the editing styles that inspire you.</p></div><div className="saved-profile-person"><Avatar name={data.user.name}/><div><h2>{data.user.name}</h2><p>{saved.length} saved {saved.length===1?'clip':'clips'} · {custom.length} {custom.length===1?'collection':'collections'}</p><span className="smalltext">{data.user.email}</span></div><Button onClick={()=>setModal({type:'profile'})}>Edit Profile</Button></div></header>
+  <div className="saved-profile-toolbar"><div className="saved-tabs" role="group" aria-label="Saved content view"><button aria-pressed={tab==='clips'} onClick={()=>changeTab('clips')}>Clips</button><button aria-pressed={tab==='boards'} onClick={()=>changeTab('boards')}>Collections</button></div><Button icon={Plus} variant="primary" disabled={busy} onClick={()=>setDialog({type:'create'})}>Create Collection</Button></div>
+  {selected&&<div className="saved-board-heading"><Button icon={ArrowLeft} onClick={()=>{setBoardId(null);setQuery('');}}>Collections</Button><div><h2>{selected.name}</h2><p>{boardClips(selected).length} saved clips</p></div>{selected.id!==ALL&&<div className="flex wrap"><Button icon={Pencil} onClick={()=>setDialog({type:'rename',board:selected})}>Rename</Button><Button icon={Trash2} onClick={()=>setDialog({type:'delete',board:selected})}>Delete</Button></div>}</div>}
+  {tab==='boards'&&!selected?(matchingBoards.length?<div className="saved-boards">{matchingBoards.map(b=>{const items=boardClips(b);return <article className="saved-board" key={b.id}><button type="button" className="saved-board-open" onClick={()=>openBoard(b)}><div className={`saved-board-collage count-${Math.min(items.length,3)}`}>{items.length?items.slice(0,3).map(c=><div key={c.id}><Cover clip={c}/></div>):<div className="saved-board-placeholder"><Folder size={34}/></div>}</div><strong>{b.name}</strong><span>{items.length} {items.length===1?'clip':'clips'}</span></button>{b.id!==ALL&&<button type="button" className="icon-btn saved-board-edit" title={`Rename ${b.name}`} aria-label={`Rename ${b.name}`} onClick={()=>setDialog({type:'rename',board:b})}><Pencil size={16}/></button>}</article>;})}</div>:<Empty title="No matching collections">Try another name or clip title.</Empty>):visible.length?<div className="saved-profile-clips">{visible.map(c=><article key={c.id} className="saved-profile-clip"><ClipCard clip={c} masonry onSelect={clip=>setModal({type:'clip-preview',clip})}/><Button icon={SlidersHorizontal} className="sm" onClick={()=>setDialog({type:'organize',clip:c})}>Organize</Button></article>)}</div>:<Empty title="No saved clips here">{query?'Try another search.':selected&&selected.id!==ALL?'Open My Saves and organize clips into this collection.':'Browse Discover and save clips you like.'}<Button onClick={()=>go('discover')}>Discover Clips</Button></Empty>}
+  {dialog&&<Modal title={dialog.type==='create'?'Create collection':dialog.type==='rename'?'Rename collection':dialog.type==='delete'?'Delete collection':'Organize saved clip'} onClose={close}>
+  {['create','rename'].includes(dialog.type)?<Form submit={dialog.type==='create'?'Create':'Save Name'} onSubmit={async b=>{const result=await change({action:dialog.type,name:b.name,...(dialog.board?{collectionId:dialog.board.id}:{})});if(result){if(dialog.returnClip){setDialog({type:'organize',clip:dialog.returnClip});}else{setDialog(null);setTab('boards');setQuery('');}}}}><Field label="Collection name" name="name" defaultValue={dialog.board?.name||''} required maxLength={80}/></Form>:dialog.type==='delete'?<div className="stack"><p>Delete “{dialog.board.name}”? Its clips will remain in My Saves.</p><Button disabled={busy} onClick={async()=>{try{if(await change({action:'delete',collectionId:dialog.board.id})){setDialog(null);setBoardId(null);}}catch{}}}>Delete Collection</Button></div>:<OrganizeForm clip={dialog.clip} boards={custom} onCreate={()=>setDialog({type:'create',returnClip:dialog.clip})} onSubmit={async collectionIds=>{if(await change({action:'organize',clipId:dialog.clip.id,collectionIds}))setDialog(null);}}/>}
+  </Modal>}
+ </div>;
+}
+function OrganizeForm({clip,boards,onCreate,onSubmit}){const {busy}=useCPMS();const [selected,setSelected]=useState(()=>boards.filter(b=>b.clipIds.includes(clip.id)).map(b=>b.id));return <form className="stack" onSubmit={async e=>{e.preventDefault();try{await onSubmit(selected);}catch{}}}><p>{clip.title} stays in My Saves. Choose any additional collections.</p>{boards.length?boards.map(b=><label key={b.id} className="saved-collection-option"><input type="checkbox" checked={selected.includes(b.id)} onChange={e=>setSelected(old=>e.target.checked?[...old,b.id]:old.filter(v=>v!==b.id))}/><Folder size={18}/><span>{b.name}</span></label>):<Empty title="No custom collections yet"><Button icon={Plus} onClick={onCreate}>Create Collection</Button></Empty>}{boards.length>0&&<Button icon={Plus} onClick={onCreate}>Create Collection</Button>}<Button type="submit" variant="primary" disabled={busy}>Save Organization</Button></form>}

@@ -1,0 +1,16 @@
+/* Editor production workspaces: compact search, stable panels and clean portfolio cards. */
+.editor-workspace-v2 .project-sidebar{min-height:0;align-self:stretch;gap:16px;}
+.editor-workspace-v2 .project-search{flex:0 0 auto;min-height:42px;height:42px;width:100%;min-width:0;max-width:none;}
+.editor-workspace-v2 .project-search input{height:auto;min-height:0;padding:8px 0;}
+.editor-workspace-v2 .project-list-scroll{display:flex;flex-direction:column;gap:20px;min-height:0;overflow:auto;}
+.editor-workspace-v2 .editor-main{min-width:0;}
+.editor-workspace-v2 .project-detail .page-header h1{font-size:clamp(24px,2.4vw,34px);overflow-wrap:anywhere;}
+.editor-workspace-v2 .project-detail .grid2{align-items:start;}
+.editor-workspace-v2 .project-detail .asset-list .empty{min-height:100px;padding:20px;}
+.editor-workspace-v2 .collaboration-intro{margin:0 0 24px;}
+.editor-portfolio .portfolio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px;}
+.editor-portfolio .portfolio-item{display:flex;flex-direction:column;gap:8px;min-width:0;background:#181818;border:1px solid #292929;border-radius:10px;padding:12px;}
+.editor-portfolio .portfolio-cover{display:block;width:100%;aspect-ratio:16/9;overflow:hidden;border:0;border-radius:7px;padding:0;background:#080808;cursor:pointer;}
+.editor-portfolio .portfolio-cover img{width:100%;height:100%;object-fit:contain;display:block;}
+@media(max-width:760px){.editor-workspace-v2 .project-sidebar{max-height:250px;}.editor-workspace-v2 .project-search{display:flex;}}
+.team-discussion{max-height:320px;overflow:auto;overflow-wrap:anywhere}.team-discussion .maintext{min-width:0}.team-discussion .prewrap{white-space:pre-wrap;overflow-wrap:anywhere}

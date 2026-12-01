@@ -1,0 +1,126 @@
+
+> cpms-hardened@0.2.0 test
+> npm run test -w server
+
+
+> @cpms/server@0.2.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: production seed requires unique strong configured credentials; no demo videos or accounts
+ok 1 - production seed requires unique strong configured credentials; no demo videos or accounts
+  ---
+  duration_ms: 443.961349
+  type: 'test'
+  ...
+# Subtest: scrypt stores distinct salted hashes; wrong password is rejected; whitespace is preserved
+ok 2 - scrypt stores distinct salted hashes; wrong password is rejected; whitespace is preserved
+  ---
+  duration_ms: 917.413187
+  type: 'test'
+  ...
+# Subtest: public catalogue excludes private data and password hashes
+ok 3 - public catalogue excludes private data and password hashes
+  ---
+  duration_ms: 1.193137
+  type: 'test'
+  ...
+# Subtest: style selection opens a conversation without creating a project
+ok 4 - style selection opens a conversation without creating a project
+  ---
+  duration_ms: 0.673815
+  type: 'test'
+  ...
+# Subtest: direct chat can begin without selecting a clip
+ok 5 - direct chat can begin without selecting a clip
+  ---
+  duration_ms: 0.377809
+  type: 'test'
+  ...
+# Subtest: conversation access remains limited to participants
+ok 6 - conversation access remains limited to participants
+  ---
+  duration_ms: 0.832133
+  type: 'test'
+  ...
+# Subtest: formal request preserves separate raw links and no edited submissions
+ok 7 - formal request preserves separate raw links and no edited submissions
+  ---
+  duration_ms: 0.46533
+  type: 'test'
+  ...
+# Subtest: editor must accept before work and only assigned editor may submit
+ok 8 - editor must accept before work and only assigned editor may submit
+  ---
+  duration_ms: 0.774496
+  type: 'test'
+  ...
+# Subtest: collaboration grants scoped project access, not private conversation access
+ok 9 - collaboration grants scoped project access, not private conversation access
+  ---
+  duration_ms: 0.673695
+  type: 'test'
+  ...
+# Subtest: HTTPS URL validation rejects unsafe schemes, credentials and unencrypted links
+ok 10 - HTTPS URL validation rejects unsafe schemes, credentials and unencrypted links
+  ---
+  duration_ms: 0.389056
+  type: 'test'
+  ...
+# Subtest: raw footage cannot masquerade as edited output
+ok 11 - raw footage cannot masquerade as edited output
+  ---
+  duration_ms: 0.568736
+  type: 'test'
+  ...
+# Subtest: Finish Work notifies Admin, Manager and Client and cannot self-approve
+ok 12 - Finish Work notifies Admin, Manager and Client and cannot self-approve
+  ---
+  duration_ms: 0.441855
+  type: 'test'
+  ...
+# Subtest: revision preserves prior version and records feedback
+ok 13 - revision preserves prior version and records feedback
+  ---
+  duration_ms: 0.571701
+  type: 'test'
+  ...
+# Subtest: Admin may confirm only client-approved work; private video is not publishable
+ok 14 - Admin may confirm only client-approved work; private video is not publishable
+  ---
+  duration_ms: 1.247268
+  type: 'test'
+  ...
+# Subtest: publication only by manager, approved output comes from project; ratio and identity enforced
+ok 15 - publication only by manager, approved output comes from project; ratio and identity enforced
+  ---
+  duration_ms: 0.679503
+  type: 'test'
+  ...
+# Subtest: post editing and unpublish leave source project intact; consent revocation hides public content
+ok 16 - post editing and unpublish leave source project intact; consent revocation hides public content
+  ---
+  duration_ms: 0.459993
+  type: 'test'
+  ...
+# Subtest: account creation validates role, email uniqueness and password; no public privilege assignment
+ok 17 - account creation validates role, email uniqueness and password; no public privilege assignment
+  ---
+  duration_ms: 257.826535
+  type: 'test'
+  ...
+# Subtest: Express + PostgreSQL: authentication, rollback, workflow, publication and restart
+ok 18 - Express + PostgreSQL: authentication, rollback, workflow, publication and restart # SKIP
+  ---
+  duration_ms: 0.682267
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 2875.141303

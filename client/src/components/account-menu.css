@@ -1,0 +1,16 @@
+.cpms-account{position:relative;display:flex;align-items:center;gap:5px;flex:none}
+.cpms-account-toggle{width:30px;height:30px;display:grid;place-items:center;border:1px solid transparent;border-radius:9px;background:transparent;color:#ddd;cursor:pointer}
+.cpms-account-toggle:hover,.cpms-account-toggle[aria-expanded=true]{background:#292929;border-color:#414141;color:#fff}
+.cpms-account-popover{position:absolute;top:calc(100% + 10px);right:0;width:min(290px,calc(100vw - 90px));box-sizing:border-box;padding:12px;background:#181818;border:1px solid #383838;border-radius:15px;box-shadow:0 12px 36px #000b;z-index:100;color:#fff;text-align:left}
+.cpms-account-label{font-size:12px;color:#aaa;margin:5px 8px 9px}
+.cpms-account-person{display:flex;align-items:center;text-align:left;gap:12px;width:100%;border:0;background:transparent;color:#fff;border-radius:10px;padding:8px;cursor:default}
+.cpms-account-person .avatar{width:48px;height:48px;flex:none;font-size:17px}
+.cpms-account-person>span:last-child{min-width:0;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.cpms-account-person strong{font-size:14px}.cpms-account-person small{font-size:11px;color:#aaa}
+.cpms-account-divider{height:1px;background:#333;margin:10px 4px}
+.cpms-account-action{display:block;text-align:left;width:100%;padding:10px 8px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:13px;cursor:pointer}
+.cpms-account-action:hover{background:#292929}
+.cpms-account-action:disabled{opacity:.5;cursor:wait}
+.cpms-account button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+.cpms-account .profile-btn:disabled{cursor:default;opacity:.75}

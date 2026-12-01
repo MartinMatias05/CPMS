@@ -1,0 +1,2998 @@
+openapi: 3.0.3
+info:
+  title: CPMS REST API
+  version: 0.2.0
+  description: Content Production Management System. Authenticate using /login. Session
+    cookies are supplied automatically by the same-origin browser. Demo and production
+    data are separated.
+servers:
+- url: /api
+  description: Same-origin API
+paths:
+  /health:
+    get:
+      tags:
+      - System
+      summary: Storage health check
+      operationId: get_health
+      description: ''
+      security: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  ok:
+                    type: boolean
+                  version:
+                    type: string
+                required:
+                - ok
+                - version
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Storage unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: string
+  /bootstrap:
+    get:
+      tags:
+      - System
+      summary: Get role-scoped workspace snapshot
+      operationId: get_bootstrap
+      description: Public catalogue is available without authentication. Authenticated
+        responses are scoped by session role and project membership.
+      security: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workspace'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /login:
+    post:
+      tags:
+      - Authentication
+      summary: Sign in
+      operationId: post_login
+      description: Sets the HttpOnly session cookie on success.
+      security: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                required:
+                - user
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                password:
+                  type: string
+                  format: password
+                  maxLength: 128
+              required:
+              - email
+              - password
+  /register:
+    post:
+      tags:
+      - Authentication
+      summary: Register customer only
+      operationId: post_register
+      description: Privileged roles cannot be selected through public registration.
+      security: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                required:
+                - user
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                age:
+                  type: integer
+                  minimum: 1
+                  maximum: 120
+                gender:
+                  type: string
+                  enum: [male, female, nonbinary, other, undisclosed]
+                shareAge:
+                  type: boolean
+                  description: Customer opt-in to share age with conversation editors.
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                  pattern: ^[a-zA-Z0-9.]+@[gG][mM][aA][iI][lL]\\.[cC][oO][mM]$
+                  description: Customer Gmail login; address ownership verification
+                    is not yet implemented.
+                password:
+                  type: string
+                  minLength: 12
+                  maxLength: 128
+                  format: password
+                  writeOnly: true
+              required:
+              - age
+              - gender
+              - name
+              - email
+              - password
+  /logout:
+    post:
+      tags:
+      - Authentication
+      summary: End current session
+      operationId: post_logout
+      description: Clears and revokes session.
+      security: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties: {}
+  /me:
+    get:
+      tags:
+      - Authentication
+      summary: Get current account
+      operationId: get_me
+      description: ' Allowed role(s): admin, manager, editor, client.'
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                required:
+                - user
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /session/activity:
+    post:
+      tags:
+      - Authentication
+      summary: Refresh session and online presence
+      operationId: post_session_activity
+      description: Authenticated heartbeat. Staff presence expires after 120 seconds, customer presence after 300 seconds without activity.
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties: {}
+  /view:
+    post:
+      tags:
+      - Catalogue
+      summary: Record published clip selection
+      operationId: post_view
+      description: Guest and customer views only; supervisor previews do not count.
+      security: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                clipId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+              required:
+              - clipId
+  /threads:
+    post:
+      tags:
+      - Conversations
+      summary: Open a client–editor conversation
+      operationId: post_threads
+      description: 'An optional published clip attaches a style reference. No project
+        is created yet. Allowed role(s): client.'
+      security:
+      - SessionCookie: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                editorId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                clipId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+              required:
+              - editorId
+  /threads/{id}/messages:
+    post:
+      tags:
+      - Conversations
+      summary: Send message or external attachment
+      operationId: post_threads_id_messages
+      description: 'Only conversation participants may send messages; raw source labels
+        are client-only. Allowed role(s): client, editor.'
+      security:
+      - SessionCookie: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                text:
+                  type: string
+                  maxLength: 4000
+                attachment:
+                  type: string
+                  format: uri
+                  pattern: ^https://
+                  maxLength: 2000
+                attachmentType:
+                  type: string
+                  enum:
+                  - source
+                  - reference
+                  - other
+              required:
+              - text
+  /projects:
+    post:
+      tags:
+      - Production
+      summary: Create formal editing request
+      operationId: post_projects
+      description: 'Editor acceptance is required before production. Allowed role(s):
+        client.'
+      security:
+      - SessionCookie: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                threadId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                description:
+                  type: string
+                  maxLength: 3000
+                ratio:
+                  type: string
+                  enum:
+                  - portrait
+                  - landscape
+                category:
+                  type: string
+                  maxLength: 60
+                deadline:
+                  type: string
+                  format: date
+                sourceLink:
+                  type: string
+                  description: Optional HTTPS raw footage link.
+              required:
+              - threadId
+              - title
+              - description
+              - ratio
+              - category
+              - deadline
+  /projects/{id}:
+    patch:
+      tags:
+      - Production
+      summary: Apply one project transition
+      operationId: patch_projects_id
+      description: |
+        Action authorization depends on session role, project membership, and project status.
+        The assigned editor submits, the client approves or requests revision, and Admin
+        confirms the approved submission.
+
+        For approval and revision, fetch GET /bootstrap as the client and use the
+        ID from the exact entry in projects[].submissions[] being reviewed.
+        Missing submissionId returns 400. An ID that no longer matches the current
+        submission returns 409. Refresh the project and review the new version before retrying.
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: Updated project. Declining a collaboration invitation returns its status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400': &id003
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401': &id004
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403': &id005
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404': &id006
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409': &id007
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413': &id008
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415': &id009
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429': &id010
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500': &id011
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            examples:
+              approveSubmission:
+                summary: Approve the reviewed submission
+                value:
+                  action: approve
+                  submissionId: 01234567-89ab-4cde-8f01-23456789abcd
+                  consent: false
+              requestRevision:
+                summary: Request a revision of the reviewed submission
+                value:
+                  action: revision
+                  submissionId: 01234567-89ab-4cde-8f01-23456789abcd
+                  note: Lower the music during the opening dialogue.
+            schema:
+              oneOf:
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - accept
+                required:
+                - action
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - decline
+                required:
+                - action
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - start
+                required:
+                - action
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - source
+                  url:
+                    type: string
+                    format: uri
+                    pattern: ^https://
+                    maxLength: 2000
+                  label:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+                required:
+                - action
+                - url
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - task
+                  taskId:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+                  done:
+                    type: boolean
+                  taskStatus:
+                    type: string
+                    enum:
+                    - pending
+                    - in_progress
+                    - completed
+                required:
+                - action
+                - taskId
+                - done
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - add_task
+                  title:
+                    type: string
+                    maxLength: 150
+                required:
+                - action
+                - title
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - collaborate
+                  editorId:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+                required:
+                - action
+                - editorId
+                description: Send an invitation; does not grant project access.
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - remove_collaborator
+                  editorId:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+                required:
+                - action
+                - editorId
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - submit
+                  url:
+                    type: string
+                    format: uri
+                    pattern: ^https://
+                    maxLength: 2000
+                  note:
+                    type: string
+                    maxLength: 2000
+                required:
+                - action
+                - url
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - revision
+                  submissionId:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+                  note:
+                    type: string
+                    minLength: 1
+                    maxLength: 3000
+                required:
+                - action
+                - submissionId
+                - note
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - approve
+                  submissionId:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+                  consent:
+                    type: boolean
+                required:
+                - action
+                - submissionId
+                - consent
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - confirm
+                required:
+                - action
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - consent
+                  consent:
+                    type: boolean
+                required:
+                - action
+                - consent
+              - type: object
+                additionalProperties: false
+                required:
+                - action
+                - invitationId
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - accept_invite
+                  invitationId:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+              - type: object
+                additionalProperties: false
+                required:
+                - action
+                - invitationId
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - decline_invite
+                  invitationId:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+              - type: object
+                additionalProperties: false
+                required:
+                - action
+                - note
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - team_message
+                  note:
+                    type: string
+                    minLength: 1
+                    maxLength: 2000
+              - type: object
+                additionalProperties: false
+                required:
+                - action
+                - label
+                - url
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - working_file
+                  label:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+                  url:
+                    type: string
+                    format: uri
+                    maxLength: 2000
+  /clips:
+    post:
+      tags:
+      - Publication
+      summary: Create authorized showcase post
+      operationId: post_clips
+      description: 'Uses the specific submission approved by the client and confirmed
+        by Admin. Public consent is required. Allowed role(s): manager.'
+      security:
+      - SessionCookie: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                projectId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                description:
+                  type: string
+                  maxLength: 1000
+                ratio:
+                  type: string
+                  enum:
+                  - portrait
+                  - landscape
+                category:
+                  type: string
+                  maxLength: 60
+                accent:
+                  type: string
+                  pattern: ^#[0-9A-Fa-f]{6}$
+                cover:
+                  type: string
+                  description: HTTPS URL; existing approved uploaded cover or bundled
+                    demo cover may be retained.
+                status:
+                  type: string
+                  enum:
+                  - draft
+                  - published
+                  - archived
+                featured:
+                  type: boolean
+              required:
+              - projectId
+              - title
+              - ratio
+              - category
+              - accent
+              - cover
+              - status
+  /clips/{id}:
+    patch:
+      tags:
+      - Publication
+      summary: Edit, publish, archive or delete a post
+      operationId: patch_clips_id
+      description: 'Deleting a post never deletes its project or submission history.
+        Allowed role(s): manager.'
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - type: object
+                additionalProperties: false
+                properties:
+                  projectId:
+                    type: string
+                    nullable: true
+                  title:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+                  description:
+                    type: string
+                    maxLength: 1000
+                  ratio:
+                    type: string
+                    enum:
+                    - portrait
+                    - landscape
+                  category:
+                    type: string
+                    maxLength: 60
+                  accent:
+                    type: string
+                    pattern: ^#[0-9A-Fa-f]{6}$
+                  cover:
+                    type: string
+                    description: HTTPS URL; existing approved uploaded cover or bundled
+                      demo cover may be retained.
+                  status:
+                    type: string
+                    enum:
+                    - draft
+                    - published
+                    - archived
+                  featured:
+                    type: boolean
+                required:
+                - title
+                - ratio
+                - category
+                - accent
+                - cover
+                - status
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - archive
+                required:
+                - action
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - delete
+                required:
+                - action
+  /saved:
+    post:
+      tags:
+      - Catalogue
+      summary: Toggle saved published clip
+      operationId: post_saved
+      description: ' Allowed role(s): client.'
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  saved:
+                    type: boolean
+                required:
+                - saved
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                clipId:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+              required:
+              - clipId
+  /collections:
+    post:
+      tags:
+      - Catalogue
+      summary: Manage private customer collections
+      operationId: post_collections
+      description: Customer only. Creates, renames, deletes or organizes a private
+        collection. Deleting a collection preserves saved clips.
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - collections
+                properties:
+                  collections:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SavedCollection'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - create
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 80
+                required:
+                - action
+                - name
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - rename
+                  collectionId:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 80
+                required:
+                - action
+                - collectionId
+                - name
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - delete
+                  collectionId:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+                required:
+                - action
+                - collectionId
+              - type: object
+                additionalProperties: false
+                properties:
+                  action:
+                    type: string
+                    enum:
+                    - organize
+                  clipId:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+                  collectionIds:
+                    type: array
+                    maxItems: 50
+                    items:
+                      type: string
+                      minLength: 1
+                      maxLength: 100
+                required:
+                - action
+                - clipId
+                - collectionIds
+  /notifications/read:
+    post:
+      tags:
+      - Notifications
+      summary: Mark own notifications read
+      operationId: post_notifications_read
+      description: 'Omit id to mark all personal notifications read. Allowed role(s):
+        admin, manager, editor, client.'
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+  /users:
+    post:
+      tags:
+      - Administration
+      summary: Provision Editor or Manager account
+      operationId: post_users
+      description: Admin password required. Maximum three active Managers; customers
+        self-register.
+      security:
+      - SessionCookie: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                age:
+                  type: integer
+                  minimum: 1
+                  maximum: 120
+                gender:
+                  type: string
+                  enum: [male, female, nonbinary, other, undisclosed]
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                  pattern: ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}@[cC][pP][mM][sS]\\.[cC][oO][mM]$
+                  description: Assigned internal CPMS login identifier.
+                password:
+                  type: string
+                  minLength: 12
+                  maxLength: 128
+                  format: password
+                  writeOnly: true
+                role:
+                  type: string
+                  enum:
+                  - manager
+                  - editor
+                adminPassword:
+                  type: string
+                  format: password
+                  writeOnly: true
+                  minLength: 1
+                  maxLength: 128
+                personalEmail: &id001
+                  type: string
+                  format: email
+                  maxLength: 254
+                  pattern: ^[a-zA-Z0-9.]+@[gG][mM][aA][iI][lL]\\.[cC][oO][mM]$
+                  description: Private staff contact Gmail, not login.
+                phone: &id002
+                  type: string
+                  pattern: ^\\+?[0-9]{7,15}$
+                  maxLength: 16
+                  description: Private contact phone; digits with optional leading
+                    +.
+              required:
+              - age
+              - gender
+              - name
+              - email
+              - password
+              - role
+              - adminPassword
+              - personalEmail
+              - phone
+  /users/{id}:
+    patch:
+      tags:
+      - Administration
+      summary: Manage account identity, password or access
+      operationId: patch_users_id
+      description: Admin password and reason required. Email/password changes and
+        deactivation revoke sessions. Admin accounts protected. Verify identity before
+        recovery.
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                age:
+                  type: integer
+                  minimum: 1
+                  maximum: 120
+                gender:
+                  type: string
+                  enum: [male, female, nonbinary, other, undisclosed]
+                active:
+                  type: boolean
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                newPassword:
+                  type: string
+                  format: password
+                  writeOnly: true
+                  minLength: 12
+                  maxLength: 128
+                adminPassword:
+                  type: string
+                  format: password
+                  writeOnly: true
+                  minLength: 1
+                  maxLength: 128
+                reason:
+                  type: string
+                  minLength: 5
+                  maxLength: 300
+                personalEmail: *id001
+                phone: *id002
+              required:
+              - adminPassword
+              - reason
+              anyOf:
+              - required:
+                - age
+              - required:
+                - gender
+              - required:
+                - active
+              - required:
+                - name
+              - required:
+                - email
+              - required:
+                - newPassword
+              - required:
+                - personalEmail
+              - required:
+                - phone
+  /profile:
+    patch:
+      tags:
+      - Authentication
+      summary: Update own profile or password
+      operationId: patch_profile
+      description: 'Password change requires current password and revokes all other
+        sessions. Demographic changes and age-sharing preference are customer-only; staff changes require Admin. Allowed role(s): admin, manager, editor, client.'
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Workflow or record conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+        description: Required on mutation requests. Cross-origin mutations are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                age:
+                  type: integer
+                  minimum: 1
+                  maximum: 120
+                gender:
+                  type: string
+                  enum: [male, female, nonbinary, other, undisclosed]
+                shareAge:
+                  type: boolean
+                  description: Customer opt-in to share age with conversation editors.
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                currentPassword:
+                  type: string
+                  format: password
+                  maxLength: 128
+                newPassword:
+                  type: string
+                  format: password
+                  maxLength: 128
+              required:
+              - name
+  /portfolio-media:
+    post:
+      tags:
+      - Portfolio
+      summary: Upload a video or cover to temporary local disk
+      operationId: post_portfolio_media
+      description: Editor only. Temporary uploads disappear on backend restart. Video
+        max 200 MiB, image max 10 MiB. Total local capacity 1024 MiB; per editor 420
+        MiB. Content-Length required. Two concurrent uploads globally, one per editor.
+        Submit the returned URL to POST /portfolio.
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+      requestBody:
+        required: true
+        content:
+          video/mp4:
+            schema:
+              type: string
+              format: binary
+          video/webm:
+            schema:
+              type: string
+              format: binary
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+          image/webp:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '201':
+          description: Uploaded media reference
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - url
+                properties:
+                  url:
+                    type: string
+        '400':
+          description: Invalid media signature
+        '401':
+          description: Authentication required
+        '403':
+          description: Access denied
+        '411':
+          description: Content-Length required
+        '413':
+          description: File too large
+        '415':
+          description: Unsupported media type
+        '429':
+          description: Rate or concurrency limit
+        '503':
+          description: Local upload mode unavailable
+        '507':
+          description: Local media capacity reached
+  /portfolio-media/{file}:
+    get:
+      tags:
+      - Portfolio
+      summary: Read authorized portfolio media
+      operationId: get_portfolio_media
+      description: Private to uploader and authorized reviewers until publication.
+        Published authorized clips are public. Supports single byte ranges.
+      security:
+      - SessionCookie: []
+      - {}
+      parameters:
+      - name: file
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Range
+        in: header
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Media bytes
+          content:
+            video/mp4:
+              schema:
+                type: string
+                format: binary
+            video/webm:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        '206':
+          description: Partial media bytes
+        '404':
+          description: Unavailable or unauthorized media
+        '416':
+          description: Invalid byte range
+  /portfolio:
+    post:
+      tags:
+      - Portfolio
+      summary: Submit independent portfolio work
+      operationId: post_portfolio
+      description: Editor only. HTTPS links or owned local upload paths and publication
+        rights required. Draft is private until reviewed.
+      security:
+      - SessionCookie: []
+      parameters:
+      - &id012
+        name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+          default: '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                description:
+                  type: string
+                  maxLength: 1000
+                category:
+                  type: string
+                  minLength: 1
+                  maxLength: 60
+                ratio:
+                  type: string
+                  enum:
+                  - portrait
+                  - landscape
+                cover:
+                  type: string
+                  description: HTTPS URL or owned /api/portfolio-media/ upload path.
+                  maxLength: 2000
+                video:
+                  type: string
+                  description: HTTPS URL or owned /api/portfolio-media/ upload path.
+                  maxLength: 2000
+                rights:
+                  type: boolean
+                  enum:
+                  - true
+              required:
+              - title
+              - category
+              - ratio
+              - cover
+              - video
+              - rights
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400': *id003
+        '401': *id004
+        '403': *id005
+        '404': *id006
+        '409': *id007
+        '413': *id008
+        '415': *id009
+        '429': *id010
+        '500': *id011
+  /portfolio/{id}:
+    patch:
+      tags:
+      - Portfolio
+      summary: Review independent portfolio work
+      operationId: patch_portfolio
+      description: Manager or Admin only. First decision wins. Approval publishes;
+        rejection requires a reason.
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - *id012
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                action:
+                  type: string
+                  enum:
+                  - approve
+                  - reject
+                note:
+                  type: string
+                  maxLength: 1000
+              required:
+              - action
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400': *id003
+        '401': *id004
+        '403': *id005
+        '404': *id006
+        '409': *id007
+        '413': *id008
+        '415': *id009
+        '429': *id010
+        '500': *id011
+components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: cpms_session
+      description: Automatically set by login. HttpOnly, SameSite=Strict, Secure in
+        production.
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+        issues:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+    User:
+      type: object
+      required:
+      - id
+      - name
+      - email
+      - role
+      - active
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        role:
+          type: string
+          enum:
+          - admin
+          - manager
+          - editor
+          - client
+        active:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        personalEmail: *id001
+        phone: *id002
+        age:
+          type: integer
+          minimum: 1
+          maximum: 120
+        gender:
+          type: string
+          enum: [male, female, nonbinary, other, undisclosed]
+        shareAge:
+          type: boolean
+    SavedCollection:
+      type: object
+      required:
+      - id
+      - name
+      - createdAt
+      - clipIds
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        createdAt:
+          type: string
+          format: date-time
+        clipIds:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+    Project:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+        submissions:
+          type: array
+          description: Submission history, ordered from oldest to newest.
+          items:
+            type: object
+            required:
+            - id
+            - version
+            - url
+            properties:
+              id:
+                type: string
+                description: Copy this ID into submissionId when reviewing this version.
+              version:
+                type: integer
+                minimum: 1
+              url:
+                type: string
+                format: uri
+        approvedSubmissionId:
+          type: string
+          description: Submission ID recorded on client approval. Older completed projects may omit it.
+        invitationStatus:
+          type: string
+          enum:
+          - declined
+      additionalProperties: true
+    Workspace:
+      type: object
+      properties:
+        presence:
+          type: object
+          additionalProperties:
+            type: boolean
+          description: Online status keyed by authorized user ID. Empty for guests.
+        chatProfiles:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              age:
+                type: integer
+                nullable: true
+              gender:
+                type: string
+                nullable: true
+            additionalProperties: false
+          description: Conversation participants only. Client age is opt-in; editor gender is shown to their clients.
+        user:
+          type: object
+          nullable: true
+          additionalProperties: true
+        users:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        editors:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        clips:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        threads:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        messages:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        notifications:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        logs:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        collections:
+          type: array
+          items:
+            $ref: '#/components/schemas/SavedCollection'
+        saved:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+        metrics:
+          type: object
+          nullable: true
+          additionalProperties: true
+        demo:
+          type: boolean
+        mediaUploads:
+          type: boolean
+          description: Whether local temporary file uploads are enabled.
+        invitations:
+          type: array
+          description: Pending invitations for the authenticated editor. Only minimal
+            project metadata is returned before acceptance.
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              projectId:
+                type: string
+              title:
+                type: string
+              inviterId:
+                type: string
+              inviterName:
+                type: string
+              createdAt:
+                type: string
+                format: date-time
+            required:
+            - id
+            - projectId
+            - title
+            - inviterId
+            - inviterName
+            - createdAt
+      required:
+      - invitations

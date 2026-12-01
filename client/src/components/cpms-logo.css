@@ -1,0 +1,26 @@
+/* CPMS logo: a fixed monochrome silhouette, animated eyes only. */
+.cpms-logo {
+  display: inline-grid; place-items: center; flex: none; padding: 0;
+  width: 40px; height: 40px; border: 0; background: transparent;
+  color: #fff; border-radius: 10px; box-shadow: none;
+  transform: none; animation: none;
+}
+button.cpms-logo:hover, button.cpms-logo:active { background: transparent; transform: none; }
+.cpms-logo:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.cpms-logo--header { width: 34px; height: 34px; }
+.cpms-logo--auth { width: 64px; height: 64px; }
+.cpms-logo .cpms-logo-art,
+.modal.auth-modal .auth-brand .cpms-logo .cpms-logo-art {
+  display: block; width: 100%; height: 100%; padding: 0;
+  background: transparent; border-radius: 0; box-shadow: none;
+  box-sizing: border-box; overflow: visible;
+}
+.cpms-logo .cpms-eye-left, .cpms-logo .cpms-eye-right { transition: d 360ms cubic-bezier(.22,.8,.25,1); }
+.cpms-logo .cpms-eye-left { d: path('M 20 63 C 20 53 26 47 34 47 C 42 47 48 54 48 63 C 48 72 42 79 34 79 C 26 79 20 72 20 63 Z'); }
+.cpms-logo .cpms-eye-right { d: path('M 56 63 C 56 54 62 47 70 47 C 78 47 84 53 84 63 C 84 72 78 79 70 79 C 62 79 56 72 56 63 Z'); }
+.cpms-logo.is-sharp .cpms-eye-left { d: path('M 20 57 C 20 54 27 55 34 58 C 41 61 47 64 48 69 C 49 75 42 79 34 79 C 26 79 20 70 20 57 Z'); }
+.cpms-logo.is-sharp .cpms-eye-right { d: path('M 56 69 C 57 64 63 61 70 58 C 77 55 84 54 84 57 C 84 70 78 79 70 79 C 62 79 55 75 56 69 Z'); }
+.cpms-logo .cpms-pupil { transform-box: fill-box; transform-origin: center; transition: transform 360ms cubic-bezier(.22,.8,.25,1); }
+.cpms-logo.is-sharp .cpms-pupil { transform: scaleX(.35); }
+@media (max-width: 650px) { .cpms-logo--rail { width: 34px; height: 34px; } }
+@media (prefers-reduced-motion: reduce) { .cpms-logo .cpms-eye-left, .cpms-logo .cpms-eye-right, .cpms-logo .cpms-pupil { transition: none; } }

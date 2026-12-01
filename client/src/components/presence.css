@@ -1,0 +1,6 @@
+.cp-presence-avatar{position:relative;overflow:visible!important}
+.cp-presence-dot{position:absolute;bottom:0;right:0;width:10px;height:10px;border:2px solid #191919;border-radius:50%;background:#777;box-sizing:border-box}
+.cp-presence-dot.online,.cp-presence-label.online>span{background:#22c55e}
+.cp-presence-label{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#aaa;white-space:nowrap}
+.cp-presence-label>span{width:7px;height:7px;border-radius:50%;background:#777;flex:none}
+.cp-presence-label.online{color:#74d995}
