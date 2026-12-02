@@ -31,4 +31,4 @@ PostgreSQL stores users, projects, clips, threads, messages, notifications, logs
 
 ## Out of scope
 
-Native video editing/rendering, file storage, payments, remote screen monitoring, and actual multi-editor live timeline editing are outside CPMS. Shared access refers to task coordination and externally stored project links. Real portfolio clips require rights and suitable access controls on the external host. Preview color grading affects the UI background only and never changes video pixels.
+Native video editing and rendering, payments, remote screen monitoring, and live multi-editor timeline editing are outside CPMS. Shared project access refers to task coordination and externally stored project links. Independent editor portfolios support direct video and cover uploads on MongoDB and require publication rights. HTTPS portfolio links rely on the external host's access controls. Preview color grading affects the UI background only and never changes video pixels.

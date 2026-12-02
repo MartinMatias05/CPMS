@@ -1,6 +1,7 @@
 import {seed} from './store.mjs';
 import {HttpError} from './domain.mjs';
 import {mongoSettings} from './mongodb-settings.mjs';
+import {createMongoMediaStore} from './mongodb-media-store.mjs';
 
 const kinds=['users','projects','clips','threads','messages','notifications','logs','events','saved'];
 const idle=30*60*1000, absolute=12*60*60*1000;
@@ -19,7 +20,7 @@ export function recordChanges(before,after){
  for(const id of old.keys())if(!next.has(id))changes.push({deleteOne:{filter:{_id:id}}});return changes;
 }
 export function createMongoRepository(cfg){
- const settings=mongoSettings(cfg);let client,db,records,sessions,meta,initialized=false,closed=false,tail=Promise.resolve(),pending=0;
+ const settings=mongoSettings(cfg);let client,db,records,sessions,meta,media,initialized=false,closed=false,tail=Promise.resolve(),pending=0;
  function serial(fn){if(closed)return Promise.reject(Error('Repository closed.'));if(pending>=64)return Promise.reject(new HttpError(503,'Storage busy. Try again shortly.'));pending++;const next=tail.then(fn);tail=next.catch(()=>{});return next.finally(()=>{pending--;});}
  // The existing domain layer requires a consistent snapshot and serialized mutations.
  // Lock the metadata document first, within the same transaction as domain/session writes.
@@ -43,15 +44,16 @@ export function createMongoRepository(cfg){
  return {
   async initialize(){return serial(async()=>{if(initialized)return;try{
    const {MongoClient}=await import('mongodb');client=new MongoClient(settings.uri,{tls:true,tlsAllowInvalidCertificates:false,tlsAllowInvalidHostnames:false,maxPoolSize:5,minPoolSize:0,serverSelectionTimeoutMS:10000,connectTimeoutMS:10000,waitQueueTimeoutMS:10000,maxIdleTimeMS:30000});await client.connect();db=client.db(settings.database);
-   records=db.collection('cpms_records');sessions=db.collection('cpms_sessions');meta=db.collection('cpms_meta');
+   records=db.collection('cpms_records');sessions=db.collection('cpms_sessions');meta=db.collection('cpms_meta');media=createMongoMediaStore(db);
    // Create indexes outside snapshot transactions. Existing collections/data are not dropped.
-   await records.createIndex({kind:1});await sessions.createIndex({expiresAt:1},{expireAfterSeconds:0});await sessions.createIndex({userId:1});
+   await records.createIndex({kind:1});await sessions.createIndex({expiresAt:1},{expireAfterSeconds:0});await sessions.createIndex({userId:1});await media.initialize();
    await meta.updateOne({_id:'state'},{$setOnInsert:{initialized:false,revision:0}},{upsert:true});
    await tx(async session=>{const info=await meta.findOne({_id:'state'},{session});if(info.initialized){if(info.demo!==cfg.demo||info.schema!==1)throw Error('MongoDB schema or demo mode mismatch.');return;}
     if(await records.findOne({},{session})||await sessions.findOne({},{session}))throw Error('Uninitialized database contains CPMS records; refusing to seed.');
     const data=seed(cfg.demo,cfg.CPMS_ADMIN_PASSWORD||'');if(!cfg.demo)data.users[0].email=(cfg.CPMS_ADMIN_EMAIL||'admin@cpms.local').toLowerCase();await persist({},data,session);await meta.updateOne({_id:'state'},{$set:{initialized:true,schema:1,demo:cfg.demo}},{session});});initialized=true;
   }catch(e){await client?.close().catch(()=>{});throw Error(`MongoDB initialization failed (${e.code??e.name}). Verify driver, database access, TLS, network and initial admin settings.`);}});},
-  run(fn,{write=false}={}){return serial(async()=>{if(!initialized)throw Error('Repository unavailable.');return tx(async session=>{const original=await load(session),data=structuredClone(original);const result=await fn(data,{sessionStore:sessionStore(session)});if(write)await persist(original,data,session);return result;});});},
+  run(fn,{write=false}={}){return serial(async()=>{if(!initialized)throw Error('Repository unavailable.');return tx(async session=>{const original=await load(session),data=structuredClone(original);const result=await fn(data,{sessionStore:sessionStore(session),portfolioMedia:media.inSession(session)});if(write)await persist(original,data,session);return result;});});},
+  streamPortfolioMedia(filename,start,end){return media.stream(filename,start,end);},
   async health(){if(!initialized||closed)throw Error('Repository unavailable.');await db.command({ping:1});if(!await meta.findOne({_id:'state',initialized:true},{maxTimeMS:5000}))throw Error('Repository not initialized.');},
   cleanupSessions(){return serial(async()=>{if(!initialized)return;const now=new Date();await sessions.deleteMany({$or:[{expiresAt:{$lte:now}},{absoluteAt:{$lte:now}}]});});},
   async close(){closed=true;await tail;await client?.close();initialized=false;}

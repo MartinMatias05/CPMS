@@ -15,12 +15,12 @@ test('streamed media limits, ownership, ranges, approval visibility and concurre
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;const auth={Cookie:`cpms_session=${raw}`};
  const png=Buffer.from('89504e470d0a1a0a00000000','hex');const upload=(body,type='image/png')=>fetch(base+'/api/portfolio-media',{method:'POST',headers:{...auth,'Content-Type':type},body});
  try{
- assert.equal(limits.video,200*1024*1024);assert.equal(limits.image,10*1024*1024);
+ assert.equal(limits.video,200*1024*1024);assert.equal(limits.image,20*1024*1024);
  assert.equal((await upload(png,'video/mp4')).status,400);
  assert.equal((await upload(Buffer.alloc(limits.image+1))).status,413);
  const response=await upload(png);assert.equal(response.status,201);const {url}=await response.json();
- assert.equal((await fetch(base+url)).status,404);assert.equal(media.verify(db,db.users[0],url,'image'),true);
- assert.throws(()=>media.verify(db,{id:'other'},url,'image'),{status:400});
+ assert.equal((await fetch(base+url)).status,404);assert.equal(await media.verify(db,null,db.users[0],url,'image'),true);
+ await assert.rejects(()=>media.verify(db,null,{id:'other'},url,'image'),{status:400});
  const partial=await fetch(base+url,{headers:{...auth,Range:'bytes=0-3'}});assert.equal(partial.status,206);assert.deepEqual(Buffer.from(await partial.arrayBuffer()),png.subarray(0,4));
  db.clips.push({cover:url,status:'published',consent:true});assert.deepEqual(Buffer.from(await (await fetch(base+url)).arrayBuffer()),png);
  db.clips[0].consent=false;assert.equal((await fetch(base+url)).status,404);

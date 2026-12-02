@@ -2504,7 +2504,7 @@ paths:
       summary: Upload a video or cover to temporary local disk
       operationId: post_portfolio_media
       description: Editor only. Temporary uploads disappear on backend restart. Video
-        max 200 MiB, image max 10 MiB. Total local capacity 1024 MiB; per editor 420
+        max 200 MiB, image max 20 MiB. Total local capacity 1024 MiB; per editor 420
         MiB. Content-Length required. Two concurrent uploads globally, one per editor.
         Submit the returned URL to POST /portfolio.
       security:
@@ -2571,6 +2571,130 @@ paths:
           description: Local upload mode unavailable
         '507':
           description: Local media capacity reached
+  /portfolio-media/uploads:
+    post:
+      tags:
+      - Portfolio
+      summary: Start a durable portfolio upload
+      operationId: start_portfolio_media_upload
+      description: Editor only, on MongoDB storage. The maximum is 200 MiB for video
+        and 20 MiB for a cover. Send the file in order using the returned chunk size.
+      security:
+      - SessionCookie: []
+      parameters:
+      - &portfolioMutationHeader
+        name: X-CPMS-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum: ['1']
+          default: '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [type, size]
+              properties:
+                type:
+                  type: string
+                  enum: [video/mp4, video/webm, image/jpeg, image/png, image/webp]
+                size:
+                  type: integer
+                  minimum: 12
+                  maximum: 209715200
+                  description: Total file bytes.
+      responses:
+        '201':
+          description: Upload reserved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [filename, url, chunkSize]
+                properties:
+                  filename:
+                    type: string
+                  url:
+                    type: string
+                    description: Media reference to use after all chunks complete.
+                  chunkSize:
+                    type: integer
+                    description: Number of bytes in every chunk except the last.
+        '400':
+          description: Invalid upload request
+        '401':
+          description: Authentication required
+        '403':
+          description: Access denied
+        '413':
+          description: File too large
+        '429':
+          description: Too many requests
+        '507':
+          description: Upload storage capacity reached
+  /portfolio-media/uploads/{file}/{index}:
+    put:
+      tags:
+      - Portfolio
+      summary: Send one chunk of an owned upload
+      operationId: put_portfolio_media_chunk
+      description: Use consecutive indexes starting at zero. A chunk can be retried
+        with identical bytes. The media URL is ready for POST /portfolio once complete.
+      security:
+      - SessionCookie: []
+      parameters:
+      - *portfolioMutationHeader
+      - name: file
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: index
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 0
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: Recorded upload progress
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [received, complete]
+                properties:
+                  received:
+                    type: integer
+                  complete:
+                    type: boolean
+        '400':
+          description: Chunk size or file signature is invalid
+        '401':
+          description: Authentication required
+        '403':
+          description: Access denied
+        '404':
+          description: Upload unavailable
+        '409':
+          description: Out-of-order chunk or retry has different bytes
+        '413':
+          description: Chunk too large
+        '415':
+          description: Unsupported media type or encoding
+        '429':
+          description: Too many requests
   /portfolio-media/{file}:
     get:
       tags:
@@ -2579,6 +2703,7 @@ paths:
       operationId: get_portfolio_media
       description: Private to uploader and authorized reviewers until publication.
         Published authorized clips are public. Supports single byte ranges.
+        For durable media, each partial response carries at most one upload chunk's worth of bytes.
       security:
       - SessionCookie: []
       - {}
@@ -2967,6 +3092,11 @@ components:
         mediaUploads:
           type: boolean
           description: Whether local temporary file uploads are enabled.
+        mediaUploadMode:
+          type: string
+          nullable: true
+          enum: [temporary, chunked, null]
+          description: Upload protocol for the current storage. Null means HTTPS links only.
         invitations:
           type: array
           description: Pending invitations for the authenticated editor. Only minimal

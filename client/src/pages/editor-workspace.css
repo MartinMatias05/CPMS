@@ -12,5 +12,8 @@
 .editor-portfolio .portfolio-item{display:flex;flex-direction:column;gap:8px;min-width:0;background:#181818;border:1px solid #292929;border-radius:10px;padding:12px;}
 .editor-portfolio .portfolio-cover{display:block;width:100%;aspect-ratio:16/9;overflow:hidden;border:0;border-radius:7px;padding:0;background:#080808;cursor:pointer;}
 .editor-portfolio .portfolio-cover img{width:100%;height:100%;object-fit:contain;display:block;}
+.portfolio-submission-fields{min-inline-size:0;margin:0;padding:0;border:0;}
+.portfolio-upload-progress{display:grid;gap:5px;}
+.portfolio-upload-progress progress{width:100%;height:8px;accent-color:var(--accent);}
 @media(max-width:760px){.editor-workspace-v2 .project-sidebar{max-height:250px;}.editor-workspace-v2 .project-search{display:flex;}}
 .team-discussion{max-height:320px;overflow:auto;overflow-wrap:anywhere}.team-discussion .maintext{min-width:0}.team-discussion .prewrap{white-space:pre-wrap;overflow-wrap:anywhere}
