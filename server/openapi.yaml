@@ -383,7 +383,7 @@ paths:
                   type: string
                   format: email
                   maxLength: 254
-                  pattern: ^[a-zA-Z0-9.]+@[gG][mM][aA][iI][lL]\\.[cC][oO][mM]$
+                  pattern: ^[a-zA-Z0-9.]+@[gG][mM][aA][iI][lL][.][cC][oO][mM]$
                   description: Customer Gmail login; address ownership verification
                     is not yet implemented.
                 password:
@@ -1104,60 +1104,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Project'
-        '400': &id003
-          description: Invalid input
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '401': &id004
-          description: Authentication required or invalid credentials
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403': &id005
-          description: Forbidden
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404': &id006
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '409': &id007
-          description: Workflow or record conflict
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '413': &id008
-          description: Body too large
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '415': &id009
-          description: Unsupported media type
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '429': &id010
-          description: Too many requests
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '500': &id011
-          description: Unexpected server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/RequestTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
       parameters:
       - name: id
         in: path
@@ -2190,7 +2154,7 @@ paths:
                   type: string
                   format: email
                   maxLength: 254
-                  pattern: ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}@[cC][pP][mM][sS]\\.[cC][oO][mM]$
+                  pattern: ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}@[cC][pP][mM][sS][.][cC][oO][mM]$
                   description: Assigned internal CPMS login identifier.
                 password:
                   type: string
@@ -2209,18 +2173,10 @@ paths:
                   writeOnly: true
                   minLength: 1
                   maxLength: 128
-                personalEmail: &id001
-                  type: string
-                  format: email
-                  maxLength: 254
-                  pattern: ^[a-zA-Z0-9.]+@[gG][mM][aA][iI][lL]\\.[cC][oO][mM]$
-                  description: Private staff contact Gmail, not login.
-                phone: &id002
-                  type: string
-                  pattern: ^\\+?[0-9]{7,15}$
-                  maxLength: 16
-                  description: Private contact phone; digits with optional leading
-                    +.
+                personalEmail:
+                  $ref: '#/components/schemas/StaffPersonalEmail'
+                phone:
+                  $ref: '#/components/schemas/StaffPhone'
               required:
               - age
               - gender
@@ -2361,8 +2317,10 @@ paths:
                   type: string
                   minLength: 5
                   maxLength: 300
-                personalEmail: *id001
-                phone: *id002
+                personalEmail:
+                  $ref: '#/components/schemas/StaffPersonalEmail'
+                phone:
+                  $ref: '#/components/schemas/StaffPhone'
               required:
               - adminPassword
               - reason
@@ -2582,14 +2540,7 @@ paths:
       security:
       - SessionCookie: []
       parameters:
-      - &portfolioMutationHeader
-        name: X-CPMS-Request
-        in: header
-        required: true
-        schema:
-          type: string
-          enum: ['1']
-          default: '1'
+      - $ref: '#/components/parameters/MutationVerificationHeader'
       requestBody:
         required: true
         content:
@@ -2647,7 +2598,7 @@ paths:
       security:
       - SessionCookie: []
       parameters:
-      - *portfolioMutationHeader
+      - $ref: '#/components/parameters/MutationVerificationHeader'
       - name: file
         in: path
         required: true
@@ -2758,15 +2709,7 @@ paths:
       security:
       - SessionCookie: []
       parameters:
-      - &id012
-        name: X-CPMS-Request
-        in: header
-        required: true
-        schema:
-          type: string
-          enum:
-          - '1'
-          default: '1'
+      - $ref: '#/components/parameters/MutationVerificationHeader'
       requestBody:
         required: true
         content:
@@ -2818,15 +2761,24 @@ paths:
               schema:
                 type: object
                 additionalProperties: true
-        '400': *id003
-        '401': *id004
-        '403': *id005
-        '404': *id006
-        '409': *id007
-        '413': *id008
-        '415': *id009
-        '429': *id010
-        '500': *id011
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/RequestTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /portfolio/{id}:
     patch:
       tags:
@@ -2843,7 +2795,7 @@ paths:
         required: true
         schema:
           type: string
-      - *id012
+      - $ref: '#/components/parameters/MutationVerificationHeader'
       requestBody:
         required: true
         content:
@@ -2870,16 +2822,89 @@ paths:
               schema:
                 type: object
                 additionalProperties: true
-        '400': *id003
-        '401': *id004
-        '403': *id005
-        '404': *id006
-        '409': *id007
-        '413': *id008
-        '415': *id009
-        '429': *id010
-        '500': *id011
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/RequestTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
 components:
+  parameters:
+    MutationVerificationHeader:
+      name: X-CPMS-Request
+      in: header
+      required: true
+      schema:
+        type: string
+        enum: ['1']
+        default: '1'
+  responses:
+    InvalidInput:
+      description: Invalid input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    AuthenticationRequired:
+      description: Authentication required or invalid credentials
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Workflow or record conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    RequestTooLarge:
+      description: Body too large
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UnsupportedMediaType:
+      description: Unsupported media type
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    RateLimited:
+      description: Too many requests
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServerError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
   securitySchemes:
     SessionCookie:
       type: apiKey
@@ -2888,6 +2913,18 @@ components:
       description: Automatically set by login. HttpOnly, SameSite=Strict, Secure in
         production.
   schemas:
+    StaffPersonalEmail:
+      type: string
+      format: email
+      maxLength: 254
+      pattern: ^[a-zA-Z0-9.]+@[gG][mM][aA][iI][lL][.][cC][oO][mM]$
+      description: Private staff contact Gmail, not login.
+    StaffPhone:
+      type: string
+      pattern: ^[+]?[0-9]{7,15}$
+      maxLength: 16
+      description: Private contact phone; digits with optional leading
+        +.
     Error:
       type: object
       required:
@@ -2937,8 +2974,10 @@ components:
         createdAt:
           type: string
           format: date-time
-        personalEmail: *id001
-        phone: *id002
+        personalEmail:
+          $ref: '#/components/schemas/StaffPersonalEmail'
+        phone:
+          $ref: '#/components/schemas/StaffPhone'
         age:
           type: integer
           minimum: 1
@@ -3095,7 +3134,11 @@ components:
         mediaUploadMode:
           type: string
           nullable: true
-          enum: [temporary, chunked, null]
+          anyOf:
+          - type: string
+            enum: [temporary, chunked]
+          - not:
+              type: string
           description: Upload protocol for the current storage. Null means HTTPS links only.
         invitations:
           type: array
