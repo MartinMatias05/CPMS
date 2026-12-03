@@ -2,9 +2,12 @@ openapi: 3.0.3
 info:
   title: CPMS REST API
   version: 0.2.0
-  description: Content Production Management System. Authenticate using /login. Session
-    cookies are supplied automatically by the same-origin browser. Demo and production
-    data are separated.
+  description: |
+    Content Production Management System.
+
+    For authenticated production requests, use [CPMS Swagger on Netlify](https://contentproductionmanagementsystem.netlify.app/docs/).
+    Run POST /login to sign in. The browser sends the session cookie on subsequent
+    same-origin requests. Leave the Authorize dialog blank.
 servers:
 - url: /api
   description: Same-origin API

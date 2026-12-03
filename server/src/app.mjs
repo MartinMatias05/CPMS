@@ -71,7 +71,29 @@ export function createApp(cfg,repo){
  api.patch('/users/:id',limiter(20,15*60*1000),endpoint(async({db,conn,user,b,req})=>{if(!checkPassword(b.adminPassword,user.passwordHash))fail(403,'Administrator password is incorrect.');const target=get(db,'users',req.params.id);manageAccount(db,user,target,b);if(b.email!==undefined||b.newPassword!==undefined||b.active===false){await revokeUserSessions(conn,target.id);presence.revokeUser(target.id);}const fields=['name','email','personalEmail','phone','newPassword','active','age','gender'].filter(k=>b[k]!==undefined).map(k=>k==='newPassword'?'password':k);log(db,user,'user.manage',`Updated account ${target.id}: ${fields.join(', ')}. Reason: ${b.reason}`);return publicUser(target);},{schema:schemas.userStatus,roles:['admin'],write:true}));
  api.patch('/profile',endpoint(async({db,conn,user,b,req})=>{const target=get(db,'users',user.id);target.name=text(b.name,'Name',100);if(b.age!==undefined||b.gender!==undefined||b.shareAge!==undefined){if(user.role!=='client')fail(403,'Staff demographic changes require administrator review.');Object.assign(target,demographicFields(b,{partial:true,client:true}));}if(b.newPassword){if(typeof b.currentPassword!=='string'||b.currentPassword.length>128||!checkPassword(b.currentPassword,target.passwordHash))fail(400,'Current password is incorrect.');if(typeof b.newPassword!=='string'||b.newPassword.length<12||b.newPassword.length>128)fail(400,'New password must be 12–128 characters.');target.passwordHash=hashPassword(b.newPassword);await revokeOtherSessions(conn,req,user.id);presence.revokeUser(user.id,presenceSessionKey(req));}return publicUser(target);},{schema:schemas.profile,roles:all,write:true}));
  api.use((_req,res)=>res.status(404).json({error:'API endpoint not found.'}));
- if(cfg.docs){app.get('/openapi.json',(_req,res)=>res.json(apiDoc));app.use('/docs',swaggerUi.serve,swaggerUi.setup(apiDoc,{swaggerOptions:{persistAuthorization:false,requestInterceptor:function(req){if(!['GET','HEAD','OPTIONS'].includes(req.method)){req.headers['X-CPMS-Request']='1';if(!req.url.endsWith('/portfolio-media')&&!req.url.includes('/portfolio-media/uploads/'))req.headers['Content-Type']='application/json';}return req;}}}));}
+ if(cfg.docs){
+  const swaggerOptions={
+   customSiteTitle:'CPMS REST API',
+   swaggerOptions:{
+    persistAuthorization:false,
+    validatorUrl:null,
+    requestInterceptor:function(req){
+     if(!['GET','HEAD','OPTIONS'].includes(req.method)){
+      req.headers['X-CPMS-Request']='1';
+      if(!req.url.endsWith('/portfolio-media')&&!req.url.includes('/portfolio-media/uploads/')){
+       req.headers['Content-Type']='application/json';
+      }
+     }
+     return req;
+    }
+   }
+  };
+  // Netlify can serve the same page at /docs and /docs/. Both must load assets from /docs/.
+  const swaggerPage=swaggerUi.generateHTML(apiDoc,swaggerOptions).replace(/(href|src)="\.\//g,'$1="/docs/');
+  app.get('/openapi.json',(_req,res)=>res.json(apiDoc));
+  app.get(['/docs','/docs/index.html'],(_req,res)=>res.type('html').send(swaggerPage));
+  app.use('/docs',swaggerUi.serveFiles(apiDoc,swaggerOptions));
+ }
  // Static files are limited to Vite output, never server source or environment files.
  if(!cfg.demo)app.use('/assets',(req,res,next)=>{if(/^\/(?:dystopia|golden|ember|breathe|escape|urban|goldreel|emberreel)\.(?:jpg|mp4)$/i.test(req.path))return res.sendStatus(404);next();});
  if(existsSync(buildPath)){app.use(express.static(buildPath,{dotfiles:'deny',index:false,fallthrough:true,setHeaders(res,file){if(file.includes(`${path.sep}assets${path.sep}`))res.setHeader('Cache-Control','public,max-age=3600');}}));app.get('/',(_req,res)=>res.sendFile(path.join(buildPath,'index.html')));}

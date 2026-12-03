@@ -1,2 +1,5 @@
 /api/* https://cpms-api-0iyx.onrender.com/api/:splat 200
+/docs https://cpms-api-0iyx.onrender.com/docs 200
+/docs/* https://cpms-api-0iyx.onrender.com/docs/:splat 200
+/openapi.json https://cpms-api-0iyx.onrender.com/openapi.json 200
 /* /index.html 200

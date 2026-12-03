@@ -118,7 +118,7 @@ Recommended deployment: one Render Web Service serving the Vite production build
 | CPMS_DEMO | 0 |
 | CPMS_ADMIN_EMAIL | Your actual administrator email |
 | CPMS_ADMIN_PASSWORD | Strong, unique secret, 12–128 characters; required for initial bootstrap |
-| ENABLE_DOCS | 0 (keep Swagger disabled on public production service) |
+| ENABLE_DOCS | 0 by default. Set to 1 to serve the OpenAPI spec and Swagger UI. |
 
 The server initializes empty tables and the first admin account. Set the real administrator password in Render's environment variables. Never use the demo passwords in production. After first successful initialization, the database retains the administrator hash; change passwords through the app rather than expecting a changed env variable to rotate an existing account. Test the complete workflow on a staging database before accepting real users.
 

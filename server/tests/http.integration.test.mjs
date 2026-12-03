@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {Script} from 'node:vm';
 import {createMemoryRepository} from '../src/memory-repository.mjs';
 import {createApp} from '../src/app.mjs';
 test('HTTP integration: login, CSRF, validation, roles, review, publication, logout', {timeout:120000}, async()=>{
@@ -13,6 +14,19 @@ test('HTTP integration: login, CSRF, validation, roles, review, publication, log
  try{
   await boot();
   assert.equal((await request('/api/health')).ok,true);
+  for(const route of ['/docs','/docs/','/docs/index.html']){
+   const page=await fetch(base+route,{redirect:'manual'});
+   assert.equal(page.status,200,route);
+   const html=await page.text();
+   assert.match(html,/<title>CPMS REST API<\/title>/);
+   assert.ok(html.includes('href="/docs/swagger-ui.css"'));
+   assert.ok(html.includes('src="/docs/swagger-ui-init.js"'));
+  }
+  const initializer=await fetch(base+'/docs/swagger-ui-init.js');
+  assert.equal(initializer.status,200);
+  const script=await initializer.text();
+  assert.match(script,/X-CPMS-Request/);
+  assert.doesNotThrow(()=>new Script(script));
   const spec=await request('/openapi.json');
   const projectPatch=spec.paths['/projects/{id}'].patch;
   const reviewRequest=projectPatch.requestBody.content['application/json'];
